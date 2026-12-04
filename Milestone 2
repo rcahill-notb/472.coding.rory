@@ -1,0 +1,53 @@
+---
+title: "van_hollen_vs_alsobrooks"
+output: html_document
+---
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+```{r}
+#| output: false
+library(rvest)
+library(tidyverse)
+library(janitor)
+library(xml2)
+```
+```{r}
+#install.packages("tidytext")
+library(tidyverse)
+library(tidytext)
+
+```
+```{r}
+vanhollen_donations <- read.csv("vanhollen.csv")
+```
+
+```{r}
+alsobrooks_donations <- read.csv("schedule_a-2026-12-03T21_02_56.csv")
+```
+
+```{r}
+alsobrooks_donations |>
+  arrange(desc(contribution_receipt_amount))
+```
+```{r}
+vanhollen_donations |>
+  arrange(desc(contribution_receipt_amount))
+```
+1: What percentage of donations were in-state vs. out-of-state for each candidate?
+2: Which other states had the greatest number of donations, and the most money raised?
+
+3: Which people or PACs donated the most money to each campaign? The greatest number of donations?
+
+4: Which industries donated the most money to each campaign? 
+
+5: For Alsobrooks: How much money was spent in the primary election vs. the general election?
+
+6: Calculate the median/mean dollar amount of donations for each candidate. Is one candidate relying more on big-money donors than the other?
+
+
+There are *a lot* of columns in both data sets. The Alsobrooks dataset in particular probably has more data than I've ever tried to load in R. I'm already approaching the memory limit for this session. So I may have to write code to narrow down these CSVs to only the most important data.
