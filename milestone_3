@@ -1,0 +1,57 @@
+
+```{r}
+alsobrooks_donations |>
+  group_by(contributor_state) |>
+  summarise(
+    count_contribs=n()
+    )
+```
+```{r}
+alsobrooks_minus_md <- alsobrooks_donations |>
+  group_by(contributor_state) |>
+  summarise(
+    count_contribs=n()
+    ) |>
+  filter(contributor_state!="MD")
+```
+
+```{r}
+sum(alsobrooks_minus_md$count_contribs)
+```
+
+Alsobrooks received 47,327 contributions from inside Maryland, and 111,577 from outside. Now, to do the same calculations with Van Hollen.
+
+```{r}
+vanhollen_donations |>
+  group_by(contributor_state) |>
+  summarise(
+    count_contribs=n()
+    )
+```
+Van Hollen received 9,307 donations from within Maryland...
+
+```{r}
+vanhollen_minus_md <- vanhollen_donations |>
+  group_by(contributor_state) |>
+  summarise(
+    count_contribs=n()
+    ) |>
+  filter(contributor_state!="MD")
+```
+
+```{r}
+sum(vanhollen_minus_md$count_contribs)
+```
+
+...and 12,914 from outside
+
+Now, to find the percentages, I'll divide the contributions in Maryland by the contributions outside.
+
+47327/(47327+111577) for Alsobrooks
+9307/(9307/12914) for Van Hollen
+
+Using the advanced "DuckDuckGo built-in calculator" method, I determined that 29.8% of Alsobrooks' donations came from Maryland, with 70.2% coming from outside. This involves rounding, obviously
+
+For Van Hollen, 41.9% come from within Maryland, and 58.1% from outside.
+
+It's not surprising that Alsobrooks' campaign, which was much more nationalized and during a presidential year, attracted more outside spending than Van Hollen's more subdued midterm campaign. However, it is a little surprising that even Van Hollen's campaign received the majority of its money from out of state--since his election was totally uncompetitive and received very little spending and basically no national attention.
