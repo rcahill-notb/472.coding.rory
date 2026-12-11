@@ -1,0 +1,52 @@
+The next question: Which people or PACs donated the most money to each campaign? The greatest number of donations?
+
+Let's start with Alsobrooks
+```{r}
+alsobrooks_donations |>
+  group_by(contributor_name, contributor_street_1) |>
+  summarise(count_contribs = n()
+            ) |>
+  arrange(desc(count_contribs))
+
+```
+
+The top contributor to the Alsobrooks campaign was (unsurprisingly) ActBlue. In fact, it wasn't even close--they donated more than 70 times as much as the next one! But because they're really just a transaction platform for other donors, they don't really count. 
+
+The next highest, with 886 donations, was the pro-choice group Emily's List, followed by the pro-Israel group J Street with 285 donations. 
+
+Now, to find the contributors who gave the most money (not most individual donations).
+```{r}
+alsobrooks_donations |>
+  group_by(contributor_name, contributor_street_1) |>
+  summarise(total_money = sum(contribution_receipt_amount)) |>
+  arrange(desc(total_money))
+  
+
+```
+
+Apart from ActBlue and the Alsobrooks Victory Fund, the top three donors by money are Emily's List (which gave $326,667.53) J Street ($186,048) and Break Something Inc--which is not a Limp Bizkit tribute band, but is, according to their website, "an 'all-screen' media firm, online fundraising firm, and full service advertising agency." Whatever that means.
+
+Now let's do the same calculations for Van Hollen
+
+```{r}
+vanhollen_donations |>
+  group_by(contributor_name, contributor_street_1) |>
+  summarise(count_contribs = n()
+            ) |>
+  arrange(desc(count_contribs))
+
+```
+
+Aside from the obvious ActBlue at number 1, the rest of Van Hollen's top three donors are all actual humans. Delores L. Parron-Ragland (also listed a bit further down as Dr. Delores L. Parron-Ragland) made 493 contributions to the Van Hollen campaign, and Porter Shreve made 180 contributions
+
+Now to count the amount of money
+
+```{r}
+vanhollen_donations |>
+  group_by(contributor_name, contributor_street_1) |>
+  summarise(total_money = sum(contribution_receipt_amount)) |>
+  arrange(desc(total_money))
+  
+```
+
+Aside from ActBlue and the Van Hollen Victory PAC, Van Hollen's top three donors are Votesane PAC (which is, apparently, a front for the real estate industry: https://readsludge.com/2019/02/01/how-the-real-estate-industry-masks-its-campaign-donations-through-the-internet/), which donated $107,000, Justice 2022 (a "trial-lawyer-aligned pac" https://www.influencewatch.org/political-party/justice-2022-pac/), which donated $83,587.23, and J Street, which donated 51,130.
