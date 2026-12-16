@@ -1,0 +1,267 @@
+---
+title: "van_hollen_vs_alsobrooks"
+output: html_document
+---
+
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+
+```{r}
+#| output: false
+library(rvest)
+library(tidyverse)
+library(janitor)
+library(xml2)
+```
+
+```{r}
+#install.packages("tidytext")
+library(tidyverse)
+library(tidytext)
+library(tidycensus)
+
+```
+
+```{r}
+census_api_key("a8fcdde47221fc949be3e9b555310ed97d9310f7")
+```
+
+```{r}
+vanhollen_donations <- read.csv("vanhollen.csv")
+```
+
+```{r}
+alsobrooks_donations <- read.csv("schedule_a-2026-12-03T21_02_56.csv")
+```
+
+```{r}
+alsobrooks_donations |>
+  arrange(desc(contribution_receipt_amount))
+```
+```{r}
+vanhollen_donations |>
+  arrange(desc(contribution_receipt_amount))
+```
+1: What percentage of donations were in-state vs. out-of-state for each candidate?
+2: Which other states had the greatest number of donations, and the most money raised?
+
+3: Which people or PACs donated the most money to each campaign? The greatest number of donations?
+
+4: For Alsobrooks: How much money was spent in the primary election vs. the general election?
+
+5: Calculate the median/mean dollar amount of donations for each candidate. Is one candidate relying more on big-money donors than the other?
+
+
+There are *a lot* of columns in both data sets. The Alsobrooks dataset in particular probably has more data than I've ever tried to load in R. I'm already approaching the memory limit for this session. So I may have to write code to narrow down these CSVs to only the most important data.
+
+
+```{r}
+alsobrooks_donations |>
+  group_by(contributor_state) |>
+  summarise(
+    count_contribs=n()
+    )
+```
+```{r}
+alsobrooks_minus_md <- alsobrooks_donations |>
+  group_by(contributor_state) |>
+  summarise(
+    count_contribs=n()
+    ) |>
+  filter(contributor_state!="MD")
+```
+
+```{r}
+sum(alsobrooks_minus_md$count_contribs)
+```
+
+Alsobrooks received 47,327 contributions from inside Maryland, and 111,577 from outside. Outside of Maryland, her best states were Massachusetts (which appears to be where ActBlue is headquartered) and California. Now, to do the same calculations with Van Hollen.
+
+```{r}
+vanhollen_donations |>
+  group_by(contributor_state) |>
+  summarise(
+    count_contribs=n()
+    )
+```
+Van Hollen received 9,307 donations from within Maryland...
+
+```{r}
+vanhollen_minus_md <- vanhollen_donations |>
+  group_by(contributor_state) |>
+  summarise(
+    count_contribs=n()
+    ) |>
+  filter(contributor_state!="MD")
+```
+
+```{r}
+sum(vanhollen_minus_md$count_contribs)
+```
+
+...and 12,914 from outside
+
+Interestingly, other than Massachusetts (ActBlue) and Maryland, Van Hollen got the most contributions from DC and Virginia, which isn't surprising, given the more localized nature of his race.
+
+Now, to find the percentages, I'll divide the contributions in Maryland by the contributions outside.
+
+47327/(47327+111577) for Alsobrooks
+9307/(9307/12914) for Van Hollen
+
+Using the advanced "DuckDuckGo built-in calculator" method, I determined that 29.8% of Alsobrooks' donations came from Maryland, with 70.2% coming from outside. This involves rounding, obviously
+
+For Van Hollen, 41.9% come from within Maryland, and 58.1% from outside.
+
+It's not surprising that Alsobrooks' campaign, which was much more nationalized and during a presidential year, attracted more outside spending than Van Hollen's more subdued midterm campaign. However, it is a little surprising that even Van Hollen's campaign received the majority of its money from out of state--since his election was totally uncompetitive and received very little spending and basically no national attention.
+
+The next question: Which people or PACs donated the most money to each campaign? The greatest number of donations?
+
+Let's start with Alsobrooks
+```{r}
+alsobrooks_donations |>
+  group_by(contributor_name, contributor_street_1) |>
+  summarise(count_contribs = n()
+            ) |>
+  arrange(desc(count_contribs))
+
+```
+
+The top contributor to the Alsobrooks campaign was (unsurprisingly) ActBlue. In fact, it wasn't even close--they donated more than 70 times as much as the next one! But because they're really just a transaction platform for other donors, they don't really count. 
+
+The next highest, with 886 donations, was the pro-choice group Emily's List, followed by the pro-Israel group J Street with 285 donations. 
+
+Now, to find the contributors who gave the most money (not most individual donations).
+```{r}
+alsobrooks_donations |>
+  group_by(contributor_name, contributor_street_1) |>
+  summarise(total_money = sum(contribution_receipt_amount)) |>
+  arrange(desc(total_money))
+  
+
+```
+
+Apart from ActBlue and the Alsobrooks Victory Fund, the top three donors by money are Emily's List (which gave $326,667.53) J Street ($186,048) and Break Something Inc--which is not a Limp Bizkit tribute band, but is, according to their website, "an 'all-screen' media firm, online fundraising firm, and full service advertising agency." Whatever that means.
+
+Now let's do the same calculations for Van Hollen
+
+```{r}
+vanhollen_donations |>
+  group_by(contributor_name, contributor_street_1) |>
+  summarise(count_contribs = n()
+            ) |>
+  arrange(desc(count_contribs))
+
+```
+
+Aside from the obvious ActBlue at number 1, the rest of Van Hollen's top three donors are all actual humans. Delores L. Parron-Ragland (also listed a bit further down as Dr. Delores L. Parron-Ragland) made 493 contributions to the Van Hollen campaign, and Porter Shreve made 180 contributions
+
+Now to count the amount of money
+
+```{r}
+vanhollen_donations |>
+  group_by(contributor_name, contributor_street_1) |>
+  summarise(total_money = sum(contribution_receipt_amount)) |>
+  arrange(desc(total_money))
+  
+```
+
+Aside from ActBlue and the Van Hollen Victory PAC, Van Hollen's top three donors are Votesane PAC (which is, apparently, a front for the real estate industry: https://readsludge.com/2019/02/01/how-the-real-estate-industry-masks-its-campaign-donations-through-the-internet/), which donated $107,000, Justice 2022 (a "trial-lawyer-aligned pac" https://www.influencewatch.org/political-party/justice-2022-pac/), which donated $83,587.23, and J Street, which donated 51,130.
+
+For Alsobrooks: How much money was spent in the primary election vs. the general election?
+```{r}
+alsobrooks_donations |>
+  group_by(fec_election_type_desc) |>
+  summarise(primary_vs_gen = sum(contribution_receipt_amount)) |>
+  arrange(desc(primary_vs_gen))
+  
+
+
+```
+Now for Van Hollen:
+
+```{r}
+vanhollen_donations |>
+  group_by(fec_election_type_desc) |>
+  summarise(primary_vs_gen = sum(contribution_receipt_amount)) |>
+  arrange(desc(primary_vs_gen))
+  
+```
+
+
+Calculate the median/mean dollar amount of donations for each candidate. Is one candidate relying more on big-money donors than the other?
+
+```{r}
+median(alsobrooks_donations$contribution_receipt_amount)
+mean(alsobrooks_donations$contribution_receipt_amount)
+```
+
+```{r}
+median(vanhollen_donations$contribution_receipt_amount)
+mean(vanhollen_donations$contribution_receipt_amount)
+```
+
+Interestingly, Alsobrooks' mean donation amount is considerably lower than Van Hollen's--$262.6234 vs $467.5684. This indicates that Alsobrooks relied more on small donations, which I suppose makes sense given that a lot more people donated to her more competitive race.
+
+
+First, we need to create a new column in "alsobrooks_donations" (yeah, I know) with 5-digit zip codes.
+
+```{r}
+alsobrooks_donations <- alsobrooks_donations |>
+  mutate(zip5 = str_sub(contributor_zip, 1, 5))
+```
+
+Now, we're going to take a look at the zip codes in Maryland that donated the most to Alsobrooks and Van Hollen.
+
+
+```{r}
+alsobrooks_md <- alsobrooks_donations |>
+  filter(contributor_state=="MD")
+
+top_zips_a <- alsobrooks_md |>
+ group_by(zip5) |>
+ summarise(total=sum(contribution_receipt_amount)) |>
+ arrange(desc(total))
+```
+
+```{r}
+vanhollen_donations <- vanhollen_donations |>
+  mutate(zip5 = str_sub(contributor_zip, 1, 5))
+```
+
+
+```{r}
+vanhollen_md <- vanhollen_donations |>
+  filter(contributor_state=="MD")
+
+top_zips_vh <- vanhollen_md |>
+ group_by(zip5) |>
+ summarise(total=sum(contribution_receipt_amount)) |>
+ arrange(desc(total))
+```
+
+
+Now it's time to bring in some ACS data
+```{r}
+md_zipcodes <- get_acs(geography="zcta", variables = "B19013_001", state='MD', year=2019)
+
+colnames(md_zipcodes)[4] <- 'avg_house_income'
+```
+```{r}
+alsobrooks_zips_with_acs <- top_zips_a |>
+  left_join(md_zipcodes, join_by(zip5==GEOID))
+```
+
+```{r}
+vanhollen_zips_with_acs <- top_zips_vh |>
+  left_join(md_zipcodes, join_by(zip5==GEOID))
+```
+
+The top 5 zip codes for Alsobrooks were: 20774 (Upper Marlboro), 20815 (Chevy Chase), 20817 (Bethesda), 20854 (Potomac), and 20814 (Bethesda).
+
+For Van Hollen: 20895 (Kensington), 20815 (Chevy Chase), 20854 (Potomac), 20817 (Bethesda), and 20814 (Bethesda).
+
+So 4/5 top zip codes are the same for Alsobrooks and Van Hollen, just in a slightly different order. I determined the associated cities for each ZIP code by going on unitedstateszipcodes.org.
+
